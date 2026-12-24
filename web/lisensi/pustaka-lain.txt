@@ -1,0 +1,6 @@
+MediaPipe Tasks Vision dan model Pose (Google) - lisensi Apache 2.0
+https://github.com/google-ai-edge/mediapipe - https://www.apache.org/licenses/LICENSE-2.0
+Model pose_detection dan pose_landmark_lite dari paket npm @mediapipe/pose, digabung menjadi gerak/pose.json dengan metadata tambahan.
+
+qrcode-generator (Kazuhiko Arase) - lisensi MIT
+https://github.com/kazuhikoarase/qrcode-generator

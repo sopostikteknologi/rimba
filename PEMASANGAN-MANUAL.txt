@@ -1,0 +1,28 @@
+TIMO JELAJAH RIMBA - versi mandiri
+
+SYARAT
+Alamatnya harus HTTPS. Browser menolak kamera di alamat http biasa, dan game tidak
+jalan bila index.html dibuka dengan klik dua kali.
+
+MEMASANG
+Cara A, server sendiri: unggah seluruh ISI folder ini ke sebuah subdomain ber-HTTPS.
+  Tidak perlu database, PHP, atau Node.
+Cara B, tanpa server: seret folder ini ke https://app.netlify.com/drop, lalu daftar
+  dan klaim situsnya supaya tidak terhapus.
+
+MEMPERBARUI DARI PAKET LAMA
+Timpa semua berkas lama dengan isi folder ini, lalu buka ulang halamannya DUA KALI
+di TV dan di HP supaya simpanan lama terganti. Di Netlify: seret folder baru ke
+halaman Deploys situs yang sama.
+
+MAIN TANPA INTERNET
+Buka sekali di HP saat ada internet, pilih "Main dengan kamera ini" sampai kamera
+menyala, lalu pilih "Tambahkan ke layar utama" di menu browser. Setelah itu mode ini
+bisa dimainkan offline. Mode TV dan HP terpisah tetap perlu internet.
+
+SAMBUNGAN TV DAN HP
+TV dan HP bertukar pesan lewat layanan umum gratis (EMQX, HiveMQ, Mosquitto), cukup
+salah satu yang hidup. Kalau kedua perangkat mendukung, sambungan pindah sendiri ke
+jalur langsung. Yang dikirim hanya angka gerakan, bukan gambar, dan tanpa nama.
+Kalau ingin server sendiri: pasang server MQTT dengan WebSocket ber-HTTPS (misalnya
+Mosquitto atau EMQX), lalu isi alamatnya di pengaturan.js.
