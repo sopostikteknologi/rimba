@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Kamera pemain</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12382c">
+<link rel="icon" href="ikon/ikon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="gaya.css">
+<style>body{background:#12382c;overflow:auto}#top{display:none}#prep{position:static;min-height:100%;padding:12px 0}</style></head><body>
+<script src="pengaturan.js"></script><script src="daftar.js"></script><script src="sambung.js"></script><script src="audio.js"></script><script src="vision.js"></script><script src="kendali.js"></script>
+<script>
+{ let n = 1; const kode = (/(\d{4})$/.exec(location.hash) || [])[1]; let lama = ''; try { lama = sessionStorage.getItem('rimba.kode') || ''; sessionStorage.setItem('rimba.role', 'cam'); } catch (e) { }
+  Kendali.siap({ id: 'kamera', np: () => n, setNp: v => { n = v; }, di: () => 'siap' }); Kendali.jadiKamera(kode || lama); }
+</script></body></html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Timo Jelajah Rimba</title>
+<meta name="description" content="Game petualangan hutan berbahasa Indonesia yang dimainkan dengan gerakan badan di depan kamera: geser, lompat, jongkok, memukul, meraih, menari. Pemain memandu Timo si tapir dan Lala si trenggiling mengumpulkan buah, menyusuri sungai, dan berpesta di bawah bulan. Tampil di TV, satu atau dua pemain, umur 3 tahun sampai dewasa. Body motion camera game, endless-runner style, illustrated Sumatran rainforest.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="ikon/ikon-192.png"><link rel="apple-touch-icon" href="ikon/ikon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#12382c">
+<link rel="stylesheet" href="gaya.css">
+<style>
+#home{padding:max(18px,3vh) max(18px,4vw);flex-direction:column;justify-content:space-between;gap:1em}
+#home h1{font-weight:900;font-size:clamp(40px,min(8.2vw,15vh),150px);line-height:.92;color:var(--paper);text-shadow:0 .045em 0 var(--ink),0 0 .28em rgba(18,56,44,.55);letter-spacing:-.01em}
+#home .tag{color:var(--paper);font-size:1.15em;text-shadow:0 2px 0 var(--ink),0 0 12px rgba(18,56,44,.8);margin-top:.5em;max-width:24em}
+#panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.9em 1.6em;align-items:end}
+@media(max-width:760px),(max-aspect-ratio:1/1){#panel{grid-template-columns:minmax(0,1fr)}.opts{justify-items:stretch}.seg button{flex:1 1 auto}}
+@media(max-height:480px){#home h1{font-size:44px}#home .tag{display:none}#home{gap:.4em}.seg button{padding:.2em .7em .1em}.go .big{padding:.4em 1em .3em}}
+</style></head><body>
+<canvas id="c"></canvas>
+
+<section id="home" class="scr">
+  <div><h1>Timo<br>Jelajah Rimba</h1><p class="tag">Kamu bergerak, Timo ikut bergerak. Kumpulkan buah, tolong teman, lalu berpesta di bawah bulan!</p></div>
+  <div id="panel">
+    <div class="opts">
+      <div class="seg" id="lvl" role="group" aria-label="Tingkat"><button data-v="0">Ceria<small>3–5 tahun</small></button><button data-v="1">Jagoan<small>6–12 tahun</small></button><button data-v="2">Legenda<small>13 tahun ke atas</small></button></div>
+      <div class="seg" id="np" role="group" aria-label="Jumlah pemain"><button data-v="1">1 pemain</button><button data-v="2">2 pemain</button></div>
+      <div class="seg" id="chap" role="group" aria-label="Bagian cerita"><button data-v="0123">Lengkap</button><button data-v="0">Hutan</button><button data-v="1">Sungai</button><button data-v="2">Malam</button><button data-v="3">Pesta</button></div>
+    </div>
+    <div class="go"><button class="big" id="bSingle">Main dengan kamera ini</button><button class="alt" id="bPair">TV dan HP terpisah</button><button class="alt" id="bFree">Coba tanpa kamera</button><a class="alt" href="./">Semua permainan</a></div>
+  </div>
+</section>
+
+<div id="hud" hidden><div id="score"><span id="sc">0</span><span id="combo"></span></div><div id="trail"><i></i></div><div id="cue" hidden></div><div id="meter" hidden><i></i></div><div id="hint" hidden></div></div>
+<section id="end" class="scr" hidden><div class="card"><h2 id="etitle">Hebat!</h2><div id="stars"></div><div class="n" id="enum"></div><p id="etext"></p><div class="row"><button class="big" id="again">Main lagi</button><button class="alt" id="toHome">Menu</button></div><p id="ewave" hidden>Atau lambaikan kedua tangan untuk main lagi.</p></div></section>
+<section id="paused" class="scr" hidden><div class="card" style="width:min(92vw,26em);justify-items:center;text-align:center"><h2>Istirahat dulu</h2><p id="ptext"></p><div class="row"><button class="big" id="resume">Lanjut</button><button class="alt" id="quit">Menu</button></div></div></section>
+<script src="pengaturan.js"></script><script src="pustaka/qrcode.js"></script><script src="sambung.js"></script><script src="art.js"></script><script src="audio.js"></script><script src="vision.js"></script><script src="kendali.js"></script><script src="game.js"></script>
+</body></html>

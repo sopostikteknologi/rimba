@@ -30,8 +30,7 @@ let W = 1280, H = 720, K = 1, HOR = 270, F = 767, CAMH = 2.2; const PZ = 5, ZF =
 let mode = 'free', scene = 'home', paused = false, T = 0, ch = CH[0], A = null, back = null, frame = null, objs = [], parts = [];
 let ci = 0, list = [0, 1, 2, 3], phase = '', pt = 0, dist = 0, speed = 5, nextSide = 0, nextRow = 0, obT = 0, bendT = 0, bend = 0;
 let score = 0, combo = 0, best = 0, got = 0, made = 0, fill = 0, magnet = 0, energyBar = 0, friends = [], party = null, stat = { clear: 0, statue: 0 }, camX = 0;
-let P = [], inp = [mkIn(), mkIn()];
-function mkIn() { return { x: 0, j: 0, h: 0, d: 0, e: 0, m: 0, t: 0, a: null, l: null }; }
+let P = []; const inp = Kendali.inp;
 function mkP(i) { return { i: i, x: i ? .8 : 0, v: 0, y: 0, air: 0, lj: inp[i].j, lh: inp[i].h, th: -9, a: null, l: null, tilt: 0, tj: -9, td: -9, duck: 0, e: 0, stun: 0, up: 0, ph: i, dizzy: 0 }; }
 const lv = () => LV[opt.lvl];
 
@@ -112,7 +111,7 @@ const mult = () => Math.min(5, 1 + (combo / 10 | 0));
 // ---- Alur permainan ----
 function start() {
   Snd.init(); score = combo = best = got = made = fill = 0; friends = []; stat = { clear: 0, statue: 0 }; list = opt.chap.split('').map(Number); ci = 0; paused = false; gold = 14; P = []; for (let i = 0; i < opt.np; i++) P.push(mkP(i));
-  ['home', 'pair', 'prep', 'wait', 'end', 'paused'].forEach(i => show(i, false)); show('hud', true); show('pau', true); show('pip', mode === 'single'); $('trail').hidden = false; scene = 'play'; lastSeen = T; chapter();
+  ['home', 'pair', 'prep', 'wait', 'end', 'paused'].forEach(i => show(i, false)); show('hud', true);  $('trail').hidden = false; scene = 'play'; lastSeen = T; chapter();
   if (mode === 'free') hint(matchMedia('(pointer:coarse)').matches ? 'Geser jari untuk bergerak. Usap ke atas untuk lompat, ke bawah untuk jongkok, ketuk untuk memukul.' : 'Panah kiri dan kanan untuk bergerak, atas untuk lompat, bawah untuk jongkok, Enter untuk memukul.' + (opt.np > 1 ? ' Pemain 2: A, D, W, S, F.' : ''), 7);
 }
 function chapter() {
@@ -125,11 +124,11 @@ let hintT = 0; function hint(t, s) { $('hint').textContent = t; show('hint', tru
 function finish() {
   scene = 'end'; const r = made ? got / made : 1, st = opt.lvl === 0 ? (r > .4 ? 3 : r > .2 ? 2 : 1) : r > .72 ? 3 : r > .45 ? 2 : 1, key = 'best' + opt.lvl + opt.np + opt.chap, old = store.get(key, 0); if (score > old) store.set(key, score);
   $('etitle').textContent = st === 3 ? 'Luar biasa!' : st === 2 ? 'Hebat sekali!' : 'Petualangan selesai!'; $('stars').innerHTML = [0, 1, 2].map(i => '<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4L7 14.1 1.8 9.2l7.1-.9z" fill="' + (i < st ? '#ffb52e' : '#dfe6d3') + '" stroke="' + (i < st ? '#c97a08' : '#b9c4ae') + '" stroke-width="1.4" stroke-linejoin="round"/></svg>').join(''); $('enum').textContent = score.toLocaleString('id-ID') + ' poin';
-  $('etext').textContent = (made ? got + ' dari ' + made + ' terkumpul, ' + best + ' beruntun terbanyak. ' : '') + (score > old && old ? 'Rekor baru!' : old ? 'Rekor: ' + Math.max(old, score).toLocaleString('id-ID') + '.' : ''); show('ewave', mode !== 'free'); show('hud', false); show('pau', false); show('end', true); $('again').focus(); wavT = 0; endT = 0; Snd.fx('win'); Snd.say($('etitle').textContent); Snd.play('pagi');
+  $('etext').textContent = (made ? got + ' dari ' + made + ' terkumpul, ' + best + ' beruntun terbanyak. ' : '') + (score > old && old ? 'Rekor baru!' : old ? 'Rekor: ' + Math.max(old, score).toLocaleString('id-ID') + '.' : ''); show('ewave', mode !== 'free'); show('hud', false); show('pau', false); show('pip', false); show('end', true); $('again').focus(); wavT = 0; endT = 0; Snd.fx('win'); Snd.say($('etitle').textContent); Snd.play('pagi');
 }
 let wavT = 0, endT = 0, lastSeen = 0, autoP = false;
-function pause(v, txt) { if (scene !== 'play') return; paused = v; autoP = !!txt; $('ptext').textContent = txt || 'Minum dulu, tarik napas, lalu lanjutkan.'; show('paused', v); if (v) { $('resume').focus(); Snd.play(null); } else { lastSeen = T; Snd.play(ch.song); } pushTv(); }
-function home() { if (room) { room.tutup(); room = null; } show('kform', false); scene = 'home'; paused = false; if (mode === 'single') Camera.stop(); ['hud', 'pair', 'prep', 'wait', 'end', 'paused', 'pau', 'pip'].forEach(i => show(i, false)); show('home', true); ch = CH[0]; loadArt(ch); bend = camX = 0; Snd.play('pagi'); setRole(''); mode = 'free'; pushTv(); }
+function pause(v, txt) { if (scene !== 'play') return; paused = v; autoP = !!txt; $('ptext').textContent = txt || 'Minum dulu, tarik napas, lalu lanjutkan.'; show('paused', v); if (v) { $('resume').focus(); Snd.play(null); } else { lastSeen = T; Snd.play(ch.song); } }
+function home() { scene = 'home'; paused = false; ['hud', 'end', 'paused'].forEach(i => show(i, false)); ch = CH[0]; loadArt(ch); bend = camX = 0; Snd.play('pagi'); mode = 'free'; Kendali.pulang(); }
 
 // ---- Langkah tiap frame ----
 function players(dt) {
@@ -182,9 +181,9 @@ function partyStep(dt) {
 }
 function step(dt) {
   if (scene === 'end') { endT += dt; const e = Math.max(inp[0].e, opt.np > 1 ? inp[1].e : 0); wavT = clamp(wavT + (e > .45 ? dt : -dt * .7), 0, 9); if (mode !== 'free' && endT > 4 && wavT > 2.2) start(); return; }
-  if (scene !== 'play' || paused) { if (paused && autoP && live() && inp.slice(0, opt.np).some(p => p.m)) pause(false); return; }
+  if (scene !== 'play' || paused) { if (paused && autoP && Kendali.live() && inp.slice(0, opt.np).some(p => p.m)) pause(false); return; }
   pt += dt; players(dt); if (ch.party) partyStep(dt); else runStep(dt); hud(); if (cueT > 0) { cueT -= dt; if (cueT <= 0) uncue(); } if (hintT > 0) { hintT -= dt; if (hintT <= 0) show('hint', false); }
-  if (mode !== 'free') { if (live() && inp.slice(0, opt.np).some(p => p.m)) lastSeen = T; if (T - lastSeen > 2.5 && hintT <= 0) hint('Ayo berdiri di depan kamera!', .5); if (T - lastSeen > 8) pause(true, live() ? 'Tidak ada yang terlihat. Kembali ke depan kamera untuk lanjut.' : 'Kamera HP terputus. Buka lagi halaman kamera di HP.'); }
+  if (mode !== 'free') { if (Kendali.live() && inp.slice(0, opt.np).some(p => p.m)) lastSeen = T; if (T - lastSeen > 2.5 && hintT <= 0) hint('Ayo berdiri di depan kamera!', .5); if (T - lastSeen > 8) pause(true, Kendali.live() ? 'Tidak ada yang terlihat. Kembali ke depan kamera untuk lanjut.' : 'Kamera HP terputus. Buka lagi halaman kamera di HP.'); }
 }
 
 // ---- Gambar tiap frame ----
@@ -240,9 +239,9 @@ function tick(ms) { const raw = (ms - last) / 1000 || .016, dt = Math.min(.05, r
 function sim(dt) { T += dt; step(dt); if (!paused) { parts.forEach(q => { q.l -= dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.txt) q.vy += 420 * dt; }); parts = parts.filter(q => q.l > 0); } }
 
 // ---- Papan tombol, remote TV, sentuhan ----
-const held = {}; const vis = () => ['paused', 'end', 'wait', 'prep', 'pair', 'home'].find(i => !$(i).hidden);
+const held = {};
 addEventListener('keydown', e => {
-  const k = e.key, s = vis(); if (s && /^Arrow/.test(k)) { const b = Array.from(document.querySelectorAll('#' + s + ' button')).filter(x => x.offsetParent); if (b.length) { const i = b.indexOf(document.activeElement); b[(i + (k === 'ArrowRight' || k === 'ArrowDown' ? 1 : -1) + b.length * 2) % b.length].focus(); e.preventDefault(); } return; }
+  const k = e.key;
   if (scene !== 'play') return; if (k === 'Escape' || k === 'p' || k === 'GoBack') { pause(!paused); return; } if (e.repeat || paused) return; held[k.toLowerCase()] = 1; const J = [['arrowup', ' '], ['w']], X = [['enter', 'x'], ['f']], D = [['arrowdown'], ['s']];
   [0, 1].forEach(i => { if (J[i].indexOf(k.toLowerCase()) >= 0) { inp[i].j++; inp[i].e = Math.min(1, inp[i].e + .5); } if (X[i].indexOf(k.toLowerCase()) >= 0) { inp[i].h++; inp[i].e = Math.min(1, inp[i].e + .4); } if (D[i].indexOf(k.toLowerCase()) >= 0) inp[i].d = 1; }); if (/^Arrow| /.test(k)) e.preventDefault(); });
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); delete held[k]; if (k === 'arrowdown') inp[0].d = 0; if (k === 's') inp[1].d = 0; });
@@ -252,80 +251,14 @@ cv.addEventListener('pointerdown', e => { if (scene !== 'play' || mode !== 'free
 cv.addEventListener('pointermove', e => { const q = tch[e.pointerId]; if (!q) return; const I = inp[q.i], dx = e.clientX - q.x, dy = e.clientY - q.y; I.x = clamp(I.x + dx / innerWidth * 3.2, -1, 1); I.e = Math.min(1, I.e + Math.abs(dx) / innerWidth * 1.6 + Math.abs(dy) / innerHeight * .4); q.x = e.clientX; if (dy < -46 && !q.u) { I.j++; q.u = 1; q.y = e.clientY; } else if (dy > 46 && !q.dn) { I.d = 1; q.dn = 1; setTimeout(() => I.d = 0, 420); } });
 ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, e => { const q = tch[e.pointerId]; if (q && !q.u && !q.dn && T - q.t < .2 && n === 'pointerup') { inp[q.i].h++; inp[q.i].e = Math.min(1, inp[q.i].e + .4); } delete tch[e.pointerId]; }));
 
-// ---- Kamera ----
-const pip = document.createElement('video'); pip.id = 'pip'; pip.muted = true; pip.playsInline = true; pip.hidden = true; document.body.appendChild(pip);
-let role = '', seenT = 0, room = null, tvPeer = null, camPeer = null, camAt = -9, cmdSeen = null, cmdN = 0;
-function setRole(r) { role = r; try { r ? sessionStorage.setItem('rimba.role', r) : sessionStorage.removeItem('rimba.role'); } catch (e) { } }
-const live = () => mode === 'single' ? Camera.on : mode === 'tv' ? performance.now() / 1000 - camAt < 2.5 : true;
-const STEPS = { single: ['Tampilkan layar HP di TV lewat Cast atau Screen Mirroring.', 'Sandarkan HP tegak di bawah TV, posisi mendatar, kamera depan menghadap kamu.', 'Kosongkan lantai, mundur 2 langkah, dan pastikan badan serta tangan terlihat.'], cam: ['Sandarkan HP di bawah TV, kamera depan menghadap pemain.', 'Mundur 2 langkah sampai badan dan tangan terlihat.', 'Biarkan halaman ini tetap terbuka selama bermain.'] };
-function prep(r) { setRole(r); scene = 'home'; show('home', false); show('pair', false); show('prep', true); $('ptitle').textContent = r === 'cam' ? 'HP ini jadi kamera' : 'Siapkan kamera'; $('psteps').innerHTML = STEPS[r].map(s => '<li>' + s + '</li>').join(''); $('camtxt').textContent = 'Gambar kamera hanya diproses di HP ini, tidak dikirim atau disimpan.'; $('msg').textContent = ''; $('msg').className = ''; show('bCam', true); show('bStart', false); $('bStart').textContent = 'Mulai sekarang'; seenT = 0; Camera.load(); $('bCam').focus(); }
-$('bCam').onclick = async () => {
-  Snd.init(); const m = $('msg'); m.className = ''; m.textContent = 'Menyalakan kamera… izinkan bila diminta.';
-  try { await Camera.start($('vid')); Camera.tracker.setN(opt.np); $('camtxt').textContent = ''; show('bCam', false); show('bStart', true); m.textContent = Camera.pose || Camera.failed ? 'Mencari pemain…' : 'Memuat pengenal gerak…'; wake(); }
-  catch (e) { m.className = 'bad'; m.textContent = e && e.name === 'NotFoundError' ? 'Kamera tidak ditemukan di perangkat ini.' : e && e.name === 'NotReadableError' ? 'Kamera sedang dipakai aplikasi lain. Tutup dulu, lalu coba lagi.' : 'Kamera belum diizinkan. Kalau halaman baru saja memuat ulang, tekan sekali lagi. Periksa izin kamera di setelan browser. Kamera hanya jalan bila alamatnya diawali https.'; }
-};
-async function wake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) { } }
-Camera.prog = f => { if (!Camera.on || $('prep').hidden || f >= 1) return; $('msg').textContent = 'Memuat pengenal gerak… ' + Math.round(f * 100) + '%'; };
-Camera.cb = s => {
-  if (role === 'cam') { sendCam(s); } else { s.forEach((q, i) => Object.assign(inp[i], q)); }
-  if (!$('prep').hidden) overlay(s);
-};
-function overlay(s) {
-  const o = $('ov'), v = $('vid'), b = o.getBoundingClientRect(); o.width = b.width; o.height = b.height; const c = o.getContext('2d'), a = v.videoWidth / v.videoHeight, w = Math.min(b.width, b.height * a), h = w / a, x0 = (b.width - w) / 2, y0 = (b.height - h) / 2; c.lineWidth = 5;
-  if (opt.np > 1) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.setLineDash([12, 10]); c.beginPath(); c.moveTo(x0 + w / 2, y0); c.lineTo(x0 + w / 2, y0 + h); c.stroke(); c.setLineDash([]); }
-  let ok = 0; Camera.tracker.p.forEach((p, i) => { if (p.m !== 2 || !p.pts) return; ok++; const X = k => x0 + p.pts[k][0] * w, Y = k => y0 + p.pts[k][1] * h; c.strokeStyle = i ? '#1fd1c8' : '#ffb52e'; c.lineWidth = 7; c.lineCap = 'round'; [[1, 2], [1, 3], [3, 5], [2, 4], [4, 6], [1, 7], [2, 8], [7, 8], [7, 9], [9, 11], [8, 10], [10, 12]].forEach(q => { if (p.pts[q[0]][2] < .4 || p.pts[q[1]][2] < .4) return; c.beginPath(); c.moveTo(X(q[0]), Y(q[0])); c.lineTo(X(q[1]), Y(q[1])); c.stroke(); }); [5, 6].forEach(k => { if (p.pts[k][2] > .4) dot(c, X(k), Y(k), 12, '#fff'); }); });
-  const m = $('msg'); m.className = ''; if (role === 'cam') { m.textContent = (tvPeer ? 'Tersambung ke layar besar. ' : room ? (netMsg || 'Menunggu layar besar dibuka…') + ' ' : 'Masukkan kode dari layar besar. ') + (ok >= opt.np ? 'Pemain terlihat!' : s.some(q => q.m) ? 'Gerakan terbaca.' : ''); $('bStart').textContent = tvPeer && tvPeer.play ? 'Jeda / lanjut' : 'Mulai main'; $('bStart').hidden = !tvPeer; return; }
-  if (ok >= opt.np) { seenT = seenT || performance.now(); const left = 3 - (performance.now() - seenT) / 1000; m.textContent = left > 0 ? 'Terlihat! Mulai dalam ' + Math.ceil(left) + '…' : 'Ayo!'; if (left <= 0) launch(); } else { seenT = 0; m.textContent = s.some(q => q.m) ? 'Gerakan terbaca. Mundur sedikit supaya badan dan tangan terlihat.' : opt.np > 1 ? 'Berdiri berdampingan, masing-masing di sisinya.' : 'Mencari pemain…'; }
-}
-function launch() { if (scene === 'play') return; mode = 'single'; pip.srcObject = Camera.stream; pip.play().catch(() => { }); start(); }
-$('bStart').onclick = () => { if (role === 'cam') { cmdN++; sendCam(null, true); } else { full(); launch(); } };
-function full() { try { const e = document.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen; if (f && !document.fullscreenElement) { const r = f.call(e); if (r && r.then) r.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { }); }).catch(() => { }); } } catch (e) { } }
-
-// ---- TV dan HP terpisah: hanya angka gerakan yang lewat, bukan gambar ----
-let lastSend = 0, lastS = null;
-function sendCam(s, now) { if (s) lastS = s; if (!room || !lastS) return; const t = performance.now(); if (!now && t - lastSend < 33) return; lastSend = t; room.presence({ role: 'cam', p: lastS, cmd: cmdN, k: (lastSend | 0) }).catch(() => { }); }
-function pushTv() { if (room && role === 'tv') room.presence({ role: 'tv', np: opt.np, play: scene === 'play' }).catch(() => { }); }
-const num = (v, a, b) => typeof v === 'number' && isFinite(v) ? clamp(v, a, b) : 0;
-const lim = v => Array.isArray(v) && v.length === 8 ? v.map(q => num(q, -4, 4)) : null;
-function onPeers(c) {
-  const ps = c.peers.filter(p => !p.sameTab && p.kind === 'viewer' && p.presence), by = r => ps.filter(p => p.presence.role === r).sort((a, b) => (b.isMe - a.isMe) || b.updatedAt - a.updatedAt)[0];
-  if (role === 'cam') { const t = by('tv'); tvPeer = t ? { play: !!t.presence.play } : null; const n = t && t.presence.np === 2 ? 2 : 1; if (t && n !== opt.np) { opt.np = n; Camera.tracker.setN(n); } if (t && !lastS) room.presence({ role: 'cam' }).catch(() => { }); }
-  if (role === 'tv') { const m = by('cam'); camPeer = m || null; if (m) { const d = m.presence; if (m.k !== d.k) camAt = performance.now() / 1000; if (Array.isArray(d.p)) d.p.slice(0, 2).forEach((q, i) => { if (q && typeof q === 'object') { inp[i].x = num(q.x, -1, 1); inp[i].j = num(q.j, 0, 1e9); inp[i].h = num(q.h, 0, 1e9); inp[i].t = num(q.t, -1, 1); inp[i].a = lim(q.a); inp[i].l = lim(q.l); inp[i].d = q.d ? 1 : 0; inp[i].e = num(q.e, 0, 1); inp[i].m = num(q.m, 0, 2); } }); const n = num(d.cmd, 0, 1e9); if (cmdSeen === null) cmdSeen = n; else if (n !== cmdSeen) { const baru = n > cmdSeen; cmdSeen = n; if (baru) { if (scene === 'play') pause(!paused); else tvStart(); } } } waitText(); }
-}
-function waitText() { if ($('wait').hidden) return; const ok = !!camPeer; $('wtitle').textContent = ok ? 'Kamera HP tersambung!' : 'Menunggu kamera HP'; $('wmsg').textContent = ok ? (inp.slice(0, opt.np).some(p => p.m) ? 'Pemain terlihat. Siap berangkat!' : 'Berdiri di depan HP sampai terlihat.') : netMsg; show('wStart', ok); }
-const NET = { siap: '', ok: '', cari: 'Menyambungkan ke layar besar…', kode: 'Layar besar belum ditemukan. Periksa kodenya, dan pastikan halaman di layar besar masih terbuka.', jaringan: 'Belum tersambung ke internet perantara. Mencoba lagi…' };
-async function connect(fail, kode) {
-  if (room) { room.tutup(); room = null; } camPeer = tvPeer = null; cmdSeen = null; netMsg = '';
-  Sambung.onStatus = k => { netMsg = NET[k] || ''; if (role === 'tv') waitText(); else if (role === 'cam') { if (netMsg) { $('msg').className = k === 'cari' ? '' : 'bad'; $('msg').textContent = netMsg; } if (k === 'kode') show('kform', true); if (k === 'ok') show('kform', false); } };
-  Sambung.onKode = k => { const url = location.href.split('#')[0]; $('kode').textContent = k; $('alamat').textContent = url.replace(/^https?:\/\//, '').replace(/\/(index\.html)?$/, ''); const q = qrcode(0, 'M'); q.addData(url + '#kamera-' + k); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); show('qr', true); };
-  room = await Sambung.ruang(role, kode); if (!room) { fail(); return false; } room.onPeers(onPeers); return true;
-}
-let netMsg = '';
-const NOROOM = 'Browser ini terlalu lama untuk sambungan antarperangkat. Pakai “Main dengan kamera ini”, lalu Cast layar HP ke TV.';
-function tvStart() { mode = 'tv'; cmdSeen = cmdSeen || 0; start(); pushTv(); }
-function asTv() { setRole('tv'); show('home', false); show('pair', false); show('wait', true); $('wmsg').textContent = 'Menyambungkan…'; waitText(); connect(() => { $('wmsg').textContent = NOROOM; }).then(ok => { if (ok) pushTv(); }); }
-function asCam(kode) { prep('cam'); lastS = null; const go = k => { try { sessionStorage.setItem('rimba.kode', k); } catch (e) { } show('kform', false); $('msg').className = ''; $('msg').textContent = 'Menyambungkan ke layar besar…'; connect(() => { $('msg').className = 'bad'; $('msg').textContent = NOROOM; }, k).then(ok => { if (ok) room.presence({ role: 'cam' }); }); };
-  if (/^\d{4}$/.test(kode || '')) go(kode); else { show('kform', true); $('kin').focus(); }
-  $('kform').onsubmit = e => { e.preventDefault(); const k = $('kin').value.trim(); if (/^\d{4}$/.test(k)) go(k); else { $('msg').className = 'bad'; $('msg').textContent = 'Kodenya 4 angka.'; } }; }
-
 // ---- Tombol ----
 function seg(id, key, conv) { const b = Array.from($(id).children), paint = () => b.forEach(x => x.setAttribute('aria-pressed', String(conv(x.dataset.v) === opt[key]))); b.forEach(x => x.onclick = () => { opt[key] = conv(x.dataset.v); store.set(key, opt[key]); paint(); Snd.init(); Snd.fx('tick'); }); if (!b.some(x => conv(x.dataset.v) === opt[key])) opt[key] = conv(b[0].dataset.v); paint(); }
 seg('lvl', 'lvl', Number); seg('np', 'np', Number); seg('chap', 'chap', String);
-$('bSingle').onclick = () => { Snd.init(); Snd.play('pagi'); full(); prep('single'); }; $('bPair').onclick = () => { show('home', false); show('pair', true); $('asTv').focus(); }; $('bFree').onclick = () => { full(); mode = 'free'; inp = [mkIn(), mkIn()]; start(); };
-$('asTv').onclick = () => { Snd.init(); full(); asTv(); }; $('asCam').onclick = () => asCam(''); $('wStart').onclick = () => { Snd.init(); tvStart(); };
-document.querySelectorAll('.back').forEach(b => b.onclick = () => { Camera.stop(); home(); }); $('again').onclick = start; $('toHome').onclick = $('quit').onclick = home; $('resume').onclick = () => pause(false); $('pau').onclick = () => pause(!paused);
-$('snd').onclick = () => { Snd.init(); Snd.set(!Snd.on); $('wav').setAttribute('visibility', Snd.on ? 'visible' : 'hidden'); };
-addEventListener('resize', resize); document.addEventListener('visibilitychange', () => { if (document.hidden && scene === 'play' && !paused) pause(true); else if (!document.hidden && Camera.on) wake(); });
-if (window.speechSynthesis) speechSynthesis.getVoices();
+Kendali.tombol('bSingle', 'bPair', 'bFree');
+$('again').onclick = start; $('toHome').onclick = $('quit').onclick = home; $('resume').onclick = () => pause(false);
+addEventListener('resize', resize); document.addEventListener('visibilitychange', () => { if (document.hidden && scene === 'play' && !paused) pause(true); });
 resize(); Snd.song = 'pagi'; if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { });
-let r0 = ''; try { r0 = sessionStorage.getItem('rimba.role') || ''; } catch (e) { } let k0 = ''; const hk = /^#kamera(?:-(\d{4}))?$/.exec(location.hash); if (hk) { r0 = 'cam'; k0 = hk[1] || ''; } if (r0 === 'cam' && !k0) try { k0 = sessionStorage.getItem('rimba.kode') || ''; } catch (e) { } if (location.hash === '#tv') r0 = 'tv';
-if (r0 === 'cam') asCam(k0); else if (r0 === 'tv') asTv(); else if (r0 === 'single') prep('single');
+Kendali.siap({ id: 'hutan', np: () => opt.np, setNp: n => { opt.np = n; }, di: () => scene === 'play' ? (paused ? 'jeda' : 'main') : scene === 'end' ? 'selesai' : 'siap', mulai: m => { mode = m; start(); }, jeda: () => pause(!paused), rumah: () => home() });
 window.__rimba = { sim: sim, draw: draw, get inp() { return inp; }, opt: opt, get s() { return { scene: scene, phase: phase, score: score, combo: combo, got: got, made: made, ci: ci, paused: paused, bar: energyBar, party: party && party.st, x: P.map(p => p.x), obs: objs.filter(o => o.t === 'obs'), PZ: PZ, speed: speed, m: inp.map(i => i.m), it: objs.filter(o => o.t === 'item') }; }, start: start };
 requestAnimationFrame(tick);
-// Versi baru di server: muat ulang sendiri, tetapi jangan pernah memotong permainan atau kamera yang sedang menyala
-let versi = null, versiBaru = false;
-function cekVersi() { fetch('versi.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { if (!o || !o.v) return; if (versi === null) versi = o.v; else if (o.v !== versi) versiBaru = true; }).catch(() => { }); }
-cekVersi(); setInterval(cekVersi, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) cekVersi(); });
-setInterval(() => { if (versiBaru && !Camera.on && !camPeer && !(document.activeElement && document.activeElement.id === 'kin') && (scene === 'home' || (scene === 'end' && endT > 30))) location.reload(); }, 2000);
-if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { });
 }

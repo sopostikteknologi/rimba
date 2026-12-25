@@ -32,14 +32,15 @@ const Sambung = {
   ruang: function (role, kode) {
     if (!window.WebSocket) return Promise.resolve(null);
     const S = this, tv = role === 'tv', set = window.RIMBA || {}, ns = 'rimba/' + (location.host.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'lokal') + '/', sesi = Math.random().toString(36).slice(2, 10);
-    S.kode = tv ? String(1000 + Math.floor(Math.random() * 9000)) : kode; const saya = ns + S.kode + (tv ? '/tv' : '/hp'), dia = ns + S.kode + (tv ? '/hp' : '/tv');
+    S.kode = /^\d{4}$/.test(kode || '') ? kode : String(1000 + Math.floor(Math.random() * 9000)); // TV memakai kode yang sama saat pindah permainan
+    const saya = ns + S.kode + (tv ? '/tv' : '/hp'), dia = ns + S.kode + (tv ? '/hp' : '/tv');
     let mine = {}, other = null, lawan = '', lihat = 0, urut = 0, akhir = 0, fn = null, mati = false, pilih = null, rc = null, dc = null, rcT = 0, kirimT = 0, tunda = 0, status = ''; const mulai = Date.now(); S.jalur = '';
     const say = t => { if (t !== status) { status = t; if (S.onStatus) S.onStatus(t); } };
     const fire = () => { if (!fn || mati) return; const me = { peer: 'aku', isMe: true, sameTab: true, kind: 'viewer', presence: mine, updatedAt: 0 }; fn({ peers: other ? [me, { peer: 'dia', isMe: true, sameTab: false, kind: 'viewer', presence: other, updatedAt: Date.now() }] : [me] }); };
     const langsung = () => dc && dc.readyState === 'open';
     const terima = (o, lewat) => {
       if (mati || typeof o.s !== 'string') return; const kini = Date.now();
-      if (o.s !== lawan) { if (lawan && kini - lihat < 2500 && !(o.b > (S.mulaiLawan || 0))) return; lawan = o.s; S.mulaiLawan = o.b || 0; akhir = 0; tutupRtc(); }
+      if (o.s !== lawan) { if (lawan && kini - lihat < 2500 && !(o.b > (S.mulaiLawan || 0))) return; lawan = o.s; S.mulaiLawan = o.b || 0; akhir = 0; rcT = 0; tutupRtc(); }
       lihat = kini; if (lewat !== 'langsung') pilih = lewat; if (o.sdp) { sinyal(o.sdp); return; }
       if (typeof o.n === 'number') { if (o.n <= akhir) return; akhir = o.n; } const baru = !other; if (o.p && typeof o.p === 'object') other = o.p; if (baru) { say('ok'); kirim(true); } fire(); if (!tv && o.r) coba();
     };
@@ -59,7 +60,7 @@ const Sambung = {
     const sinyal = d => { if (!window.RTCPeerConnection || !d || typeof d.sdp !== 'string') return; try { if (d.type === 'offer' && tv) { buatRtc(); rc.ondatachannel = e => pakai(e.channel); rc.setRemoteDescription(d).then(() => rc.createAnswer()).then(a => rc.setLocalDescription(a)).then(kirimSdp).catch(() => tutupRtc()); } else if (d.type === 'answer' && !tv && rc) rc.setRemoteDescription(d).catch(() => tutupRtc()); } catch (e) { tutupRtc(); } };
     const detak = setInterval(() => {
       const kini = Date.now(); if (other && kini - lihat > 3500) { other = null; tutupRtc(); say(tv ? 'siap' : 'cari'); fire(); }
-      if (!relai.some(m => m.siap) && !langsung() && kini - mulai > 6000) say('jaringan'); else if (!tv && !other && kini - mulai > 6000) say('kode'); kirim(true);
+      if (!relai.some(m => m.siap) && !langsung() && kini - mulai > 6000) say('jaringan'); else if (!tv && !other && kini - Math.max(mulai, lihat) > 9000) say('kode'); kirim(true);
     }, 1000);
     if (tv && S.onKode) S.onKode(S.kode);
     return Promise.resolve({ presence: p => { mine = Object.assign({}, mine, p); kirim(false); return Promise.resolve(); }, onPeers: f => { fn = f; setTimeout(fire, 0); return () => { fn = null; }; }, tutup: () => { mati = true; clearInterval(detak); clearTimeout(tunda); tutupRtc(); relai.forEach(m => m.tutup()); } });

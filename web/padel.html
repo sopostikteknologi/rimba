@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Padel Kilat</title>
+<meta name="description" content="Permainan padel 3D yang dimainkan dengan ayunan tangan di depan kamera. Bola memantul di dinding kaca, skor seperti pertandingan sungguhan, 1 atau 2 pemain, untuk semua umur.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="ikon/ikon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b2f5e">
+<link rel="stylesheet" href="gaya.css">
+<style>
+:root{--ink:#0c2444;--mango:#d8f13c;--mango2:#8fa80f;--paper:#fbfdff;--leaf:#0d62b8}
+html,body{background:#7fb4e6}
+#home{padding:max(18px,3vh) max(18px,4vw);flex-direction:column;justify-content:space-between;gap:1em;background:linear-gradient(90deg,rgba(9,28,56,.78),rgba(9,28,56,.25) 60%,rgba(9,28,56,0))}
+#home h1{font-weight:900;font-size:clamp(44px,min(10vw,19vh),190px);line-height:.88;color:var(--paper);letter-spacing:-.02em}
+#home .tag{color:#e4eefb;font-size:1.15em;margin-top:.6em;max-width:25em;font-weight:500}
+#panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.9em 1.6em;align-items:end}
+#papan{position:absolute;top:max(12px,2vh);left:max(12px,2vw);background:var(--ink);color:#fff;border-radius:.8em;overflow:hidden;display:grid;grid-template-columns:auto auto auto;font-weight:900;font-size:1.25em;line-height:1;font-variant-numeric:tabular-nums}
+#papan span{padding:.5em .7em .38em}#papan .n{min-width:6.2em;display:flex;align-items:center;gap:.45em}#papan .n::after{content:"";width:.5em;height:.5em;border-radius:50%;background:transparent;margin-top:-.15em}#papan .n.sv::after{background:var(--mango)}#papan .g{background:#1b3f70;text-align:center;min-width:2.1em}#papan .p{background:var(--mango);color:var(--ink);text-align:center;min-width:2.9em}
+#kec{position:absolute;right:max(12px,2vw);bottom:max(14px,3vh);color:#fff;font-weight:900;font-size:1.5em;text-shadow:0 2px 10px rgba(9,28,56,.9)}
+#kec.pip{bottom:calc(max(14px,3vh) + 11vw)}
+#cue{top:max(12px,2vh);font-size:clamp(22px,2.3em,60px)}#cue.sm{top:max(12px,2vh)}#meter{display:none}
+@media(max-width:760px),(max-aspect-ratio:1/1){#cue,#cue.sm{top:7.2em;font-size:24px}#panel{grid-template-columns:minmax(0,1fr)}.opts{justify-items:stretch}.seg button{flex:1 1 auto}#home{background:linear-gradient(0deg,rgba(9,28,56,.85),rgba(9,28,56,.1))}}
+@media(max-height:480px){#home h1{font-size:48px}#home .tag{display:none}#home{gap:.4em}.seg button{padding:.2em .7em .1em}.go{gap:.4em}.go .big,.go .alt{padding:.35em 1em .25em;min-height:38px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<section id="home" class="scr">
+  <div><h1>Padel<br>Kilat</h1><p class="tag">Ayunkan tanganmu seperti memegang raket. Geser badan untuk mengejar bola, miringkan badan untuk mengarahkan pukulan.</p></div>
+  <div id="panel">
+    <div class="opts">
+      <div class="seg" id="lvl" role="group" aria-label="Tingkat"><button data-v="0">Ceria<small>Bola pelan, dibantu</small></button><button data-v="1">Jagoan<small>Seimbang</small></button><button data-v="2">Legenda<small>Cepat dan menantang</small></button></div>
+      <div class="seg" id="np" role="group" aria-label="Jumlah pemain"><button data-v="1">1 pemain</button><button data-v="2">2 pemain</button></div>
+      <div class="seg" id="fmt" role="group" aria-label="Jenis permainan"><button data-v="latihan">Latihan<small>90 detik</small></button><button data-v="cepat">Cepat<small>Sampai 3 game</small></button><button data-v="set">1 set<small>Sampai 6 game</small></button></div>
+    </div>
+    <div class="go"><button class="big" id="bSingle">Main dengan kamera ini</button><button class="alt" id="bPair">TV dan HP terpisah</button><button class="alt" id="bFree">Coba tanpa kamera</button><a class="alt" href="./">Semua permainan</a></div>
+  </div>
+</section>
+<div id="hud" hidden><div id="papan"></div><div id="kec"></div><div id="cue" hidden></div><div id="hint" hidden></div></div>
+<section id="end" class="scr" hidden><div class="card"><h2 id="etitle"></h2><div id="stars"></div><div class="n" id="enum"></div><p id="etext"></p><div class="row"><button class="big" id="again">Main lagi</button><button class="alt" id="toHome">Menu</button></div><p id="ewave" hidden>Atau lambaikan kedua tangan untuk main lagi.</p></div></section>
+<section id="paused" class="scr" hidden><div class="card" style="width:min(92vw,26em);justify-items:center;text-align:center"><h2>Istirahat dulu</h2><p id="ptext"></p><div class="row"><button class="big" id="resume">Lanjut</button><button class="alt" id="quit">Menu</button></div></div></section>
+<script src="pengaturan.js"></script><script src="pustaka/qrcode.js"></script><script src="sambung.js"></script><script src="audio.js"></script><script src="vision.js"></script><script src="kendali.js"></script><script src="pustaka/three.min.js"></script><script src="padel-arena.js"></script><script src="padel.js"></script>
+</body></html>

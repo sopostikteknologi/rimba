@@ -36,7 +36,7 @@ function visionWorker() {
 // Mengubah titik sendi menjadi niat pemain. Semua jarak dibagi panjang badan, jadi balita dan orang dewasa terbaca sama.
 // Indeks titik: 0 hidung, 1-2 bahu, 3-4 siku, 5-6 pergelangan, 7-8 pinggul, 9-10 lutut, 11-12 tumit (ganjil = sisi kiri pemain, tampil di kiri layar).
 function Tracker(n) { this.setN(n || 1); }
-Tracker.prototype.setN = function (n) { this.n = n; this.p = []; for (let i = 0; i < n; i++) this.p.push({ x: 0, j: 0, h: 0, d: 0, e: 0, m: 0, tilt: 0, a: null, l: null, c: null, U: .2, b: null, armed: true, tj: -9, th: -9, seen: -9, act: -9, slow: 0, hist: [], arm: [[], []], old: null, pts: null }); };
+Tracker.prototype.setN = function (n) { this.n = n; this.p = []; for (let i = 0; i < n; i++) this.p.push({ x: 0, j: 0, h: 0, d: 0, e: 0, m: 0, tilt: 0, s: 0, sv: 0, sx: 0, sy: 0, ss: 1, ts: -9, W: [[], []], a: null, l: null, c: null, U: .2, b: null, armed: true, tj: -9, th: -9, seen: -9, act: -9, slow: 0, hist: [], arm: [[], []], old: null, pts: null }); };
 Tracker.prototype.update = function (r) {
   const t = r.t, n = this.n, dt = Math.min(.25, Math.max(.01, t - (this.t || t - .05))), A = r.asp; this.t = t;
   const dist = (a, b) => Math.hypot((a[0] - b[0]) * A, a[1] - b[1]), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -46,7 +46,7 @@ Tracker.prototype.update = function (r) {
     cand.forEach(c => { if (c.used || (n > 1 && (i ? c.s[0] < .5 : c.s[0] >= .5))) return; const near = P.c && t - P.seen < 1.2 ? Math.exp(-dist(c.s, P.c) / (P.U * 1.5)) + .15 : 1, sc = c.U * near; if (sc > bs) { bs = sc; C = c; } });
     let tx = null, e = 0;
     if (C) {
-      C.used = 1; const q = C.q.p, w = C.q.w; if (t - P.seen > 1 || P.b === null) { P.b = C.s[1]; P.hist = []; P.U = C.U; P.old = null; P.arm = [[], []]; }
+      C.used = 1; const q = C.q.p, w = C.q.w; if (t - P.seen > 1 || P.b === null) { P.b = C.s[1]; P.hist = []; P.U = C.U; P.old = null; P.arm = [[], []]; P.W = [[], []]; }
       P.U += (C.U - P.U) * (1 - Math.exp(-dt / .4)); const U = P.U; P.c = C.s; P.seen = P.act = t; P.m = 2; P.pts = q; tx = (C.s[0] - cx) / half;
       // lompat dan jongkok: naik turunnya bahu terhadap posisi berdiri
       const rise = (P.b - C.s[1]) / U; P.hist.push([t, C.s[1]]); while (P.hist.length > 2 && t - P.hist[0][0] > .4) P.hist.shift(); const low = Math.max.apply(null, P.hist.map(k => k[1])), vel = (low - C.s[1]) / U;
@@ -57,22 +57,25 @@ Tracker.prototype.update = function (r) {
       // lengan dan kaki relatif terhadap bahu dan pinggul
       const rel = (a, b) => [(q[b][0] - q[a][0]) * A / U, (q[b][1] - q[a][1]) / U], arm = [], leg = []; let legs = true;
       [0, 1].forEach(s => { const vis = q[5 + s][2] > .35; const el = rel(1 + s, 3 + s), wr = vis ? rel(1 + s, 5 + s) : [el[0] * 1.8, el[1] * 1.8]; arm.push(el[0], el[1], wr[0], wr[1]); if (q[9 + s][2] < .5 || q[11 + s][2] < .5) legs = false; const kn = rel(7 + s, 9 + s), an = rel(7 + s, 11 + s); leg.push(kn[0], kn[1], an[0], an[1]);
+        // ayunan raket: kecepatan pergelangan terhadap bahu, dalam panjang badan per detik
+        const G = P.W[s]; G.push([t, wr[0], wr[1]]); while (G.length > 2 && t - G[0][0] > .17) G.shift();
+        if (vis && G.length > 1 && t - G[0][0] > .03) { const D = t - G[0][0], vx = (wr[0] - G[0][1]) / D, vy = (wr[1] - G[0][2]) / D, v = Math.hypot(vx, vy); if (v > 3.4 && t - P.ts > .42) { P.s++; P.ts = t; P.sv = v; P.sx = vx / v; P.sy = vy / v; P.ss = s; } else if (t - P.ts < .2 && s === P.ss && v > P.sv) { P.sv = v; P.sx = vx / v; P.sy = vy / v; } }
         // pukulan: siku yang tertekuk cepat menjadi lurus (juga ke arah kamera), atau tangan melesat menjauhi bahu
         const S = w[1 + s], E = w[3 + s], W = w[5 + s], a = [S[0] - E[0], S[1] - E[1], S[2] - E[2]], b = [W[0] - E[0], W[1] - E[1], W[2] - E[2]], ang = Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(a[0], a[1], a[2]) * Math.hypot(b[0], b[1], b[2]) + 1e-6)))) * 57.3;
         const H = P.arm[s]; H.push({ t: t, ang: ang, x: wr[0], y: wr[1] }); while (H.length > 2 && t - H[0].t > .34) H.shift(); const mn = Math.min.apply(null, H.map(k => k.ang)), f = H[0], mv = Math.hypot(wr[0] - f.x, wr[1] - f.y), out = Math.hypot(wr[0], wr[1]) - Math.hypot(f.x, f.y);
-        if (vis && t - P.th > .38 && H.length > 2 && ((ang - mn > 42 && ang > 118 && wr[1] < .75) || (mv > .85 && out > .3 && wr[1] < .6))) { P.h++; P.th = t; P.hs = s; } });
+        if (vis && t - P.th > .38 && H.length > 2 && ((ang - mn > 42 && ang > 118 && wr[1] < .75) || (mv > .85 && out > .3 && wr[1] < .6))) { P.h++; P.th = t; P.hs = s; if (t - P.ts > .42) { P.s++; P.ts = t; P.sv = 4; P.sx = P.sy = 0; P.ss = s; } } });
       P.a = arm; P.l = legs ? leg : null;
       if (P.old) { let v = 0, k = 0; [[1, 1], [2, 1], [5, 1], [6, 1], [11, .8], [12, .8]].forEach(z => { if (q[z[0]][2] > .4 && P.old[z[0]][2] > .4) { v += dist(q[z[0]], P.old[z[0]]) / U / dt * z[1]; k++; } }); e = k ? Math.min(1, Math.max(0, v / k - .12) / 1.7) : 0; } P.old = q;
     } else if (r.m) {
       const M = r.m[i] || { e: 0, x: -1 }; e = Math.min(1, M.e / (.12 / n)); P.d = 0; P.a = P.l = null; P.tilt = 0; if (e > .12) { P.act = t; P.m = 1; } if (M.x >= 0 && e > .05) tx = (M.x - cx) / (half * .9);
-      P.slow += (e - P.slow) * (1 - Math.exp(-dt / 2)); if (e > .7 && e > P.slow * 2 && t - P.tj > .9) { P.j++; P.h++; P.tj = t; } if (t - P.act > 4) P.m = 0;
+      P.slow += (e - P.slow) * (1 - Math.exp(-dt / 2)); if (e > .7 && e > P.slow * 2 && t - P.tj > .9) { P.j++; P.h++; P.s++; P.sv = 4; P.sx = P.sy = 0; P.tj = P.ts = t; } if (t - P.act > 4) P.m = 0;
     } else if (t - P.seen > .7) { P.m = 0; P.d = 0; P.a = P.l = P.pts = null; }
     P.e += (e - P.e) * (1 - Math.exp(-dt / (e > P.e ? .09 : .3)));
     if (tx !== null) { tx = Math.max(-1, Math.min(1, tx)); P.x += (tx - P.x) * (1 - Math.exp(-dt / (P.m === 2 ? .05 : .2))); }
   }
   return this.state();
 };
-Tracker.prototype.state = function () { const f = v => Math.round(v * 100) / 100; return this.p.map(P => ({ x: Math.round(P.x * 1000) / 1000, j: P.j, h: P.h, d: P.d, e: f(P.e), m: P.m, t: f(P.tilt), a: P.a && P.a.map(f), l: P.l && P.l.map(f) })); };
+Tracker.prototype.state = function () { const f = v => Math.round(v * 100) / 100; return this.p.map(P => ({ x: Math.round(P.x * 1000) / 1000, j: P.j, h: P.h, d: P.d, e: f(P.e), m: P.m, s: P.s, sv: f(P.sv), sx: f(P.sx), sy: f(P.sy), ss: P.ss, t: f(P.tilt), a: P.a && P.a.map(f), l: P.l && P.l.map(f) })); };
 
 const Camera = {
   on: false, video: null, worker: null, busy: false, pose: false, failed: '', tracker: new Tracker(1), cb: null, prog: null,
